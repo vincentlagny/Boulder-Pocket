@@ -1,8 +1,8 @@
 # Boulder Pocket
 
-V0.3 | 21 décembre 2026
+V0.3.1 | 21 décembre 2026
 
-Jeu d'exploration souterraine, conçu pour iPhone et Android. PWA autonome, sans dépendance, serveur, compte ni collecte de données.
+Jeu d'exploration souterraine, conçu pour iPhone et Android. PWA autonome, sans serveur applicatif ni compte. Un compteur de fréquentation externe facultatif pour le fonctionnement du jeu est intégré.
 
 Jouer : https://vincentlagny.github.io/Boulder-Pocket/
 
@@ -26,6 +26,11 @@ localStorage (clé boulder-pocket-save-v1) : indice de la prochaine mine, score 
 
 ## Installation
 iPhone : Safari > Partager > Sur l'écran d'accueil. Android : Chrome > Installer l'application ou Ajouter à l'écran d'accueil. Le cache PWA permet de jouer hors connexion après chargement complet.
+
+## Fréquentation (V0.3.1)
+Un compteur partagé Hits.sh est incrémenté lors de la première ouverture en ligne depuis un navigateur sur l'URL GitHub Pages officielle. Seul un marqueur local `boulder-pocket-visitor-v1` évite les rechargements multiples, aucun identifiant de joueur n'est transmis par le jeu. Les ouvertures hors ligne ou avec stockage bloqué ne sont pas comptées. Effacer les données du site ou utiliser un autre navigateur peut entraîner un nouveau comptage. Le total est donc une estimation, non un décompte de personnes physiques et non rétroactif. La lecture ultérieure du badge utilise Shields.io en lecture seule et peut être mise en cache. En cas d'indisponibilité des services externes, le jeu fonctionne normalement.
+
+Statistiques : https://hits.sh/vincentlagny.github.io/Boulder-Pocket/
 
 ## Architecture et validation
 - index.html / style.css : accueil, interface, collection, récompenses et responsive.

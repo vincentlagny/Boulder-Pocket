@@ -10,7 +10,7 @@
 <body>
 <main class="shell">
   <section id="home" class="home">
-    <div class="brand"><span class="brand-dot"></span> Boulder Pocket <small>V0.3</small><button class="sound icon"></button></div>
+    <div class="brand"><span class="brand-dot"></span> Boulder Pocket <small>V0.3.1</small><button class="sound icon"></button></div>
     <div class="hero-art" aria-hidden="true"><canvas id="hero" width="360" height="270"></canvas></div>
     <h1>BOULDER<span>POCKET</span></h1>
     <p class="tagline">Creuse. Ramasse. Échappe-toi.</p>
@@ -25,6 +25,11 @@
       <p><strong>Android :</strong> ouvre le jeu dans Chrome, touche le menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil » et confirme.</p>
       <p><strong>iPhone :</strong> ouvre le jeu dans Safari, touche Partager, puis « Sur l’écran d’accueil ». Active « Ouvrir comme app web » si proposé, puis touche Ajouter.</p>
     </details>
+    <footer id="audience" class="hint" hidden>
+      <a href="https://hits.sh/vincentlagny.github.io/Boulder-Pocket/" target="_blank" rel="noopener noreferrer" style="color:var(--muted)">
+        <img id="audience-badge" alt="Visiteurs estimés" height="20" referrerpolicy="no-referrer" style="vertical-align:middle" hidden> Statistiques de fréquentation
+      </a>
+    </footer>
   </section>
   <section id="album" class="album" hidden>
     <header class="top"><button id="album-back" class="icon" aria-label="Retour à l’accueil">‹</button><div><strong>Collection</strong><small id="album-count"></small></div><div class="icon-spacer"></div></header>
@@ -48,4 +53,45 @@
     <p id="hint" class="hint">Flèches, clavier ou glissement dans la grotte</p>
   </section>
 </main><script type="module" src="./app.mjs"></script>
+<script>
+(() => {
+  // Compteur partagé, une première ouverture par stockage de navigateur.
+  if (location.origin !== "https://vincentlagny.github.io" ||
+      !["/Boulder-Pocket/", "/Boulder-Pocket/index.html"].includes(location.pathname)) return;
+  const footer = document.getElementById("audience");
+  const badge = document.getElementById("audience-badge");
+  const urn = "vincentlagny.github.io/Boulder-Pocket";
+  const key = "boulder-pocket-visitor-v1";
+  const readOnly = "https://img.shields.io/badge/dynamic/json?" + new URLSearchParams({
+    url: "https://hits.sh/api/urns/" + urn, query: "$.total",
+    label: "Visiteurs estimés", color: "2e7056", labelColor: "23382d"
+  });
+  let pending = false;
+  function showAudience() {
+    if (pending || !navigator.onLine) return;
+    let first = false;
+    try {
+      // Ne pas gonfler volontairement le compteur si le stockage est bloqué.
+      localStorage.setItem(key + "-check", "1");
+      localStorage.removeItem(key + "-check");
+      first = localStorage.getItem(key) !== "1";
+    } catch {}
+    pending = true;
+    badge.onload = () => {
+      if (first) {
+        try { localStorage.setItem(key, "1"); } catch {}
+      }
+      badge.hidden = false;
+      pending = false;
+    };
+    badge.onerror = () => { badge.hidden = true; pending = false; };
+    badge.src = first
+      ? "https://hits.sh/" + urn + ".svg?label=Visiteurs%20estim%C3%A9s&color=2e7056&labelColor=23382d"
+      : readOnly;
+  }
+  footer.hidden = false;
+  showAudience();
+  window.addEventListener("online", showAudience);
+})();
+</script>
 </body></html>
