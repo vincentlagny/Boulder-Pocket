@@ -1,4 +1,5 @@
-import {LEVELS,RELICS,POINTS,SAVE_KEY,newCampaign,normalizeCampaign,newGame,move,gravity,blast,tickTime,finishCampaign} from "./engine.mjs";
+import {sound,setupSound} from "./sound.mjs";
+import {unlocked,LEVELS,RELICS,POINTS,SAVE_KEY,newCampaign,normalizeCampaign,newGame,move,gravity,blast,tickTime,finishCampaign} from "./engine.mjs";
 const $=id=>document.getElementById(id);
 const cave=$("cave"),ctx=cave.getContext("2d"),T=24;
 let state=null,mode="home",held=null,repeat=null,swipe=null,face=1,index=0,replay=false;
@@ -55,6 +56,15 @@ function tile(c,v,x,y,i,j,open=false){
  else if(v==="E"){rect(c,x+3,y+2,18,22,open?"#5cbea1":"#667266");rect(c,x+6,y+5,12,19,open?"#224e41":"#25362d");rect(c,x+16,y+14,2,2,open?"#d1fff0":"#a8a78d");if(open)rect(c,x+7,y+6,10,2,"#8af5d2");}
  else{rect(c,x+noise,y+18,2,1,"#243b2c");}
 }
+function crate(x,y,locked){
+ rect(ctx,x+1,y+1,22,22,"#261d1a");
+ rect(ctx,x+2,y+2,20,20,locked?"#58d8bd":"#ffb360");
+ rect(ctx,x+5,y+5,14,14,locked?"#13675b":"#935130");
+ for(let i=0;i<7;i++){
+  rect(ctx,x+5+i*2,y+5+i*2,2,2,locked?"#8af5d2":"#ffb360");
+  rect(ctx,x+17-i*2,y+5+i*2,2,2,locked?"#8af5d2":"#ffb360");
+ }
+}
 function updateVisual(now){
  const t=reduceMotion?1:clamp((now-visual.started)/110,0,1);
  visual.x=visual.fromX+(visual.toX-visual.fromX)*t;visual.y=visual.fromY+(visual.toY-visual.fromY)*t;
@@ -67,7 +77,15 @@ function draw(now=performance.now()){
  camera.x=targetX;camera.y=targetY;
  const px=Math.round(camera.x*T),py=Math.round(camera.y*T);
  ctx.clearRect(0,0,cave.width,cave.height);ctx.save();ctx.translate(-px,-py);
- for(let y=Math.floor(camera.y);y<Math.min(grid.length,Math.ceil(camera.y+view.h)+1);y++)for(let x=Math.floor(camera.x);x<Math.min(grid[y].length,Math.ceil(camera.x+view.w)+1);x++)tile(ctx,grid[y][x],x*T,y*T,x,y,state.gems===state.total);
+ for(let y=Math.floor(camera.y);y<Math.min(grid.length,Math.ceil(camera.y+view.h)+1);y++)for(let x=Math.floor(camera.x);x<Math.min(grid[y].length,Math.ceil(camera.x+view.w)+1);x++){
+  const v=grid[y][x],a=x*T,b=y*T;
+  tile(ctx,v,a,b,x,y,unlocked(state));
+  if(v==="K"||v==="X")crate(a,b,v==="X");
+  else if(state.targets.has(x+","+y)){
+   rect(ctx,a+1,b+1,22,22,"#68caff");rect(ctx,a+3,b+3,18,18,"#173e70");
+   rect(ctx,a+8,b+8,8,8,"#68caff");
+  }
+ }
  miner(ctx,Math.round(visual.x*T),Math.round(visual.y*T),T,face,walk);
  if(state.charges&&state.status==="playing"){
   const tx=player.x+orientation[0],ty=player.y+orientation[1],v=grid[ty]?.[tx];
@@ -79,7 +97,11 @@ function draw(now=performance.now()){
 function updateHUD(){
  $("gem-count").textContent=state.gems+" / "+state.total;
  $("score").textContent=number((campaign?.score??0)+(ended&&state.status==="won"?0:state.score));
- const open=state.gems===state.total;$("exit-state").textContent=open?"Sortie ouverte !":"Sortie fermée";$("exit-state").classList.toggle("open",open);
+ const open=unlocked(state);
+ const obj=$("objective"),limit=state.level.limit;
+ obj.hidden=!state.targets.size&&!limit;
+ obj.textContent=[state.targets.size?"Caisses "+(state.targets.size-state.remaining)+"/"+state.targets.size:"",limit?(limit-state.steps)+" pas restants":""].filter(Boolean).join("  ·  ");
+ obj.classList.toggle("low",!!limit&&limit-state.steps<=15);$("exit-state").textContent=open?"Sortie ouverte !":"Sortie fermée";$("exit-state").classList.toggle("open",open);
  $("timer").hidden=state.timeLeft===null;if(state.timeLeft!==null){const sec=Math.ceil(state.timeLeft);$("timer").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");$("timer").classList.toggle("urgent",sec<=20);}
  $("charges").textContent=state.charges+" / 3";$("blast").disabled=!state.charges||state.status!=="playing";
 }
@@ -87,7 +109,7 @@ function info(message,ms=2800){$("mine-message").textContent=message;noticeUntil
 function sparks(){const el=$("result").querySelector(".sparks");el.replaceChildren();if(reduceMotion)return;for(let i=0;i<20;i++){const dot=document.createElement("i");dot.className="spark";const a=i*Math.PI*2/20,r=60+i%5*21;dot.style.setProperty("--dx",Math.round(Math.cos(a)*r)+"px");dot.style.setProperty("--dy",Math.round(Math.sin(a)*r)+"px");dot.style.setProperty("--delay",(i%4)*40+"ms");el.append(dot);}}
 function end(){
  if(ended||state.status==="playing")return;
- ended=true;clearInput();const won=state.status==="won";
+ ended=true;clearInput();const won=state.status==="won";sound(won?"win":"lost");
  $("result").classList.toggle("won",won);
  $("result-icon").textContent=won?"◆":"✹";
  if(won){
@@ -101,7 +123,7 @@ function end(){
   $("again").textContent=final?"Accueil":replay?"Collection":"Mine suivante ▶";
   sparks();
  }else{
-  const reason={gas:["Poche de gaz !","La prochaine fois, contourne les cases vertes."],time:["Temps écoulé !","Réessaie en prenant un chemin plus direct."],rock:["Éboulement !","Un rocher t’a écrasé. Réessaie !"]}[state.reason]??["Défaite","Réessaie !"];
+  const reason={steps:["Plus de pas !","Essaie de limiter les allers-retours."],gas:["Poche de gaz !","La prochaine fois, contourne les cases vertes."],time:["Temps écoulé !","Réessaie en prenant un chemin plus direct."],rock:["Éboulement !","Un rocher t’a écrasé. Réessaie !"]}[state.reason]??["Défaite","Réessaie !"];
   $("result-title").textContent=reason[0];$("result-text").textContent=reason[1];$("reward-points").textContent="";$("again").textContent="Rejouer";$("result").querySelector(".sparks").replaceChildren();
  }
  $("result").hidden=false;updateHUD();
@@ -119,6 +141,7 @@ function start(n){
  $("mine-message").textContent="";noticeUntil=0;
  const introductions={4:"Les pépites dorées et coffres sont optionnels.",5:"Mine chronométrée : surveille le temps.",7:"Évite les poches de gaz vertes !",8:"Ramasse 🧨 puis détruis les roches fissurées."};
  if(introductions[index])info(introductions[index],5000);
+ if(state.targets.size)$("hint").textContent="Pousse chaque caisse orange sur une dalle bleue." + ($("blast").hidden?"":" 🧨 pour les roches fissurées.");
  show("game");clock=lastFrame=performance.now();updateHUD();draw(clock);
 }
 function home(){clearInput();show("home");$("continue").hidden=!campaign||campaign.next===LEVELS.length;$("progress").hidden=!campaign;
@@ -137,13 +160,17 @@ function album(){clearInput();show("album");const items=campaign?.collection??[]
   list.append(card);
  }
 }
-function act(dir){
+function act(dir,auto=false){
  if(mode!=="game"||state.status!=="playing")return;
  const [dx,dy]=dirs[dir];orientation=[dx,dy];if(dx)face=dx;const old={gems:state.gems,nuggets:state.nuggets,relic:state.relic,charges:state.charges};
  const now=performance.now();updateVisual(now);
+ const cell=state.grid[state.player.y+dy]?.[state.player.x+dx],before=state.remaining,wasOpen=unlocked(state);
+ if(auto&&cell==="K"){clearInput();return;}
  if(move(state,dx,dy)){
+  if(state.status==="playing")sound(before>state.remaining?"lock":cell==="K"||cell==="o"?"push":cell==="*"?"gem":"+CD".includes(cell)?"loot":cell==="."?"dig":"");
   visual={x:visual.x,y:visual.y,fromX:visual.x,fromY:visual.y,toX:state.player.x,toY:state.player.y,started:now};
-  if(state.gems===state.total&&old.gems!==state.gems)info("Sortie ouverte !");
+  if(unlocked(state)&&!wasOpen)info("Sortie ouverte !");
+  else if(before>state.remaining)info("Caisse verrouillée !");
   else if(state.nuggets>old.nuggets)info("+250 pts · Pépite");
   else if(state.relic!==old.relic)info("Objet rare trouvé ! +500 pts");
   else if(state.charges>old.charges)info("Dynamite ramassée");
@@ -153,11 +180,11 @@ function act(dir){
 function explode(){
  if(mode!=="game"||state.status!=="playing")return;
  const [dx,dy]=orientation;
- if(blast(state,dx,dy)){flash={x:state.player.x+dx,y:state.player.y+dy,time:performance.now()};info("Passage dégagé !");updateHUD();}
+ if(blast(state,dx,dy)){sound("blast");flash={x:state.player.x+dx,y:state.player.y+dy,time:performance.now()};info("Passage dégagé !");updateHUD();}
  else if(state.charges)info("Oriente le mineur vers un rocher ou une roche fissurée.");
 }
 function clearInput(){clearInterval(repeat);repeat=null;held=null;document.querySelectorAll(".dir.active").forEach(b=>b.classList.remove("active"));}
-function hold(dir){clearInput();held=dir;act(dir);if(state?.status!=="playing")return;document.querySelector('[data-dir="'+dir+'"]').classList.add("active");repeat=setInterval(()=>act(dir),145);}
+function hold(dir){clearInput();held=dir;act(dir);if(state?.status!=="playing")return;document.querySelector('[data-dir="'+dir+'"]').classList.add("active");repeat=setInterval(()=>act(dir,true),145);}
 $("play").onclick=()=>{if(campaign&&!confirm("Commencer une nouvelle partie ? Le score, les mines atteintes et la collection actuels seront réinitialisés."))return;campaign=newCampaign();save();start(0);};
 $("continue").onclick=()=>start(campaign.next);$("collection").onclick=album;$("album-back").onclick=home;
 $("restart").onclick=()=>start(index);$("back").onclick=home;$("menu").onclick=home;$("blast").onclick=explode;
@@ -185,5 +212,5 @@ function frame(now){
 const hero=$("hero").getContext("2d");rect(hero,0,0,360,270,"#14231c");
 for(let j=0;j<11;j++)for(let i=0;i<15;i++){let d=Math.abs(i-7)+Math.abs(j-5);let v=d>9?"#":d>6?".":" ";tile(hero,v,i*T,j*T,i,j);}
 diamond(hero,124,28,58);diamond(hero,230,102,40);rock(hero,57,150,56);rock(hero,254,182,43);miner(hero,132,100,100,1);
-home();requestAnimationFrame(frame);
+setupSound();home();requestAnimationFrame(frame);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});

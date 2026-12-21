@@ -16,16 +16,25 @@ export function newGame(level=LEVELS[0]) {
     if(v==="P"){player={x,y};grid[y][x]=" ";}
     if(v==="*")total++;
   }));
-  return {grid,player,total,gems:0,nuggets:0,charges:0,relic:null,score:0,level,status:"playing",reason:null,falling:new Set(),steps:0,timeLeft:level.time??null};
+  const targets=new Set();grid.forEach((row,y)=>row.forEach((v,x)=>{if(v==="T"){targets.add(key(x,y));row[x]=" ";}}));
+  return {targets,remaining:targets.size,grid,player,total,gems:0,nuggets:0,charges:0,relic:null,score:0,level,status:"playing",reason:null,falling:new Set(),steps:0,timeLeft:level.time??null};
 }
 const key=(x,y)=>x+","+y;
 function lose(s,reason){s.status="lost";s.reason=reason;}
+export const unlocked=s=>s.gems===s.total&&!s.remaining;
 export function move(s,dx,dy){
   if(s.status!=="playing"||Math.abs(dx)+Math.abs(dy)!==1)return false;
   const {grid,player}=s,x=player.x+dx,y=player.y+dy,v=grid[y]?.[x];
-  if(v===undefined||v==="#"||v==="B"||v==="E"&&s.gems<s.total||v==="D"&&s.charges>=MAX_CHARGES)return false;
+  if(v===undefined||v==="#"||v==="B"||v==="X"||v==="E"&&!unlocked(s)||v==="D"&&s.charges>=MAX_CHARGES)return false;
+  if(v==="K"){
+    const bx=x+dx,by=y+dy;
+    if(![" ","."].includes(grid[by]?.[bx]))return false;
+    const locked=s.targets.has(key(bx,by));
+    grid[by][bx]=locked?"X":"K";
+    if(locked)s.remaining--;
+  }
   if(v==="o"){
-    if(dy||grid[y][x+dx]!==" "||s.falling.has(key(x,y)))return false;
+    if(dy||s.targets.has(key(x+dx,y))||grid[y][x+dx]!==" "||s.falling.has(key(x,y)))return false;
     grid[y][x+dx]="o";s.falling.delete(key(x,y));
   }
   if(v==="*"){s.gems++;s.score+=POINTS.diamond;}
@@ -33,6 +42,7 @@ export function move(s,dx,dy){
   if(v==="C"){s.relic=s.level.relic;s.score+=POINTS.relic;}
   if(v==="D")s.charges++;
   grid[y][x]=" ";player.x=x;player.y=y;s.steps++;
+  if(s.level.limit&&s.steps>=s.level.limit&&v!=="E")lose(s,"steps");
   if(v==="G"){lose(s,"gas");}
   if(v==="E"){s.status="won";s.score+=POINTS.finish+(s.timeLeft===null?0:Math.ceil(s.timeLeft)*POINTS.time);}
   return true;
@@ -56,7 +66,7 @@ export function finishCampaign(campaign,s){
 export function gravity(s){
   if(s.status!=="playing")return;
   const {grid,player}=s,next=new Set();
-  const free=(x,y)=>grid[y]?.[x]===" "&&(player.x!==x||player.y!==y);
+  const free=(x,y)=>!s.targets.has(key(x,y))&&grid[y]?.[x]===" "&&(player.x!==x||player.y!==y);
   const isPlayer=(x,y)=>player.x===x&&player.y===y;
   for(let y=grid.length-2;y>=1;y--)for(let x=1;x<grid[y].length-1;x++){
     if(grid[y][x]!=="o")continue;

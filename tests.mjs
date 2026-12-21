@@ -45,3 +45,12 @@ for(let i=0;i<LEVELS.length;i++){
 }
 assert.equal(campaign.collection.length,8);assert.equal(normalizeCampaign({version:1,next:21,score:0,collection:[]}),null);
 console.log("Campagne complète : 20 victoires, score sauvegardable, 8 objets, "+totalPoints+" points.");
+a=custom(["#######","#P.KTE#","#.....#","#######"]);
+assert.ok(move(a,1,0));assert.ok(move(a,1,0));assert.equal(a.remaining,0);assert.equal(a.grid[1][4],"X");assert.ok(!move(a,1,0));
+a=custom(["######","#PEKT#","######"]);assert.ok(!move(a,1,0));
+a=custom(["#####","#P.E#","#####"],{limit:1});move(a,1,0);assert.equal(a.reason,"steps");
+a=custom(["#####","#P.E#","#####"],{limit:2});move(a,1,0);move(a,1,0);assert.equal(a.status,"won");
+assert.equal(normalizeCampaign({version:1,next:8,score:4000,collection:["compass"]}).next,8);
+assert.equal(LEVELS.filter(l=>l.limit).length,7);
+assert.equal(LEVELS.filter(l=>l.time).length,5);
+console.log("Caisses, limites de pas et reprise V0.2 validées.");
