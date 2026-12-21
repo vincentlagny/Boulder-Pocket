@@ -1,30 +1,42 @@
 # Boulder Pocket
 
-V0.1 • 21 décembre 2026
+V0.2 | 21 décembre 2026
 
-Petit jeu de réflexion et d'exploration souterraine, conçu pour iPhone et Android. Un niveau original : La grotte oubliée.
+Jeu d'exploration souterraine, conçu pour iPhone et Android. PWA autonome, sans dépendance, serveur, compte ni collecte de données.
+
+Jouer : https://vincentlagny.github.io/Boulder-Pocket/
 
 ## Règles
-- Déplace le mineur pour creuser la terre, ramasser les sept diamants et ouvrir la sortie.
-- Les pierres tombent dans les espaces vides et roulent parfois sur d'autres pierres. Une pierre déjà en train de tomber peut écraser le mineur.
-- Tu peux pousser une pierre horizontalement si la case suivante est vide.
-- Les diamants restent en place. Aucun chronomètre ni ennemi pour cette première version.
-- Pavé tactile, glissement dans la grotte ou clavier (flèches, WASD, ZQSD).
-- Le bouton de retour mène à l'accueil. Le bouton circulaire relance le niveau.
+- Creuse la terre, ramasse tous les diamants obligatoires et rejoins la sortie.
+- Les rochers tombent et peuvent rouler sur d'autres pierres. Un rocher en chute peut écraser le mineur. Poussée horizontale possible dans une case vide.
+- Déplace-toi avec le pavé tactile, en glissant sur la grotte ou au clavier (flèches, WASD, ZQSD).
+- Les mines dépassant 15 × 13 cases se parcourent avec une caméra qui suit le mineur.
+- Les pépites dorées et les coffres sont optionnels. Les poches de gaz vertes constituent un danger.
+- Ramasse une charge de dynamite, oriente le mineur vers un rocher ou une roche fissurée en touchant une direction, puis touche le bouton dynamite (ou Espace). Maximum 3 charges en réserve. Les roches fissurées bloquent certains passages obligatoires. Aucun autre objet n'est détruit, y compris les diamants.
+- Certains niveaux ont un temps limite. Le chronomètre est suspendu quand l'application est masquée.
+- La victoire déclenche une animation et permet de passer à la mine suivante. La défaite conserve le niveau atteint.
+
+## Progression
+20 mines originales fixes, complexité croissante et obstacles introduits avec modération. Pépites dès la mine 5, premiers objets de collection à la mine 5, chronomètre sur les mines 6, 10, 14, 18 et 20, gaz dès la mine 8, dynamite obligatoire à partir de la mine 9. Dernières mines de 29 × 21 cases.
+
+Score : diamant 100 pts, pépite 250 pts, objet rare 500 pts, victoire 500 pts et bonus de 2 pts par seconde restante sur les mines chronométrées. Les points et les objets d'une tentative sont conservés à la victoire seulement. La collection contient huit objets rares. Depuis la collection, revisiter une mine atteinte permet de chercher un objet manqué. Les revisites ne font pas progresser la campagne ni cumuler les mêmes points ; un objet rare trouvé pour la première fois rapporte 500 pts.
+
+## Sauvegarde
+localStorage (clé boulder-pocket-save-v1) : indice de la prochaine mine, score cumulé, collection. Continuer reprend au début de la dernière mine atteinte. Pas de sauvegarde au milieu d'une tentative. Nouvelle partie réinitialise ces données après confirmation. La sauvegarde reste propre à l'appareil et au navigateur ; effacer les données du site la supprime.
 
 ## Installation
-Ouvrir le site HTTPS dans Safari (iOS), puis Partager > Sur l'écran d'accueil. Sur Android, ouvrir Chrome puis Installer l'application ou Ajouter à l'écran d'accueil. Une fois la PWA chargée, le jeu fonctionne hors connexion grâce au service worker.
+iPhone : Safari > Partager > Sur l'écran d'accueil. Android : Chrome > Installer l'application ou Ajouter à l'écran d'accueil. Le cache PWA permet de jouer hors connexion après chargement complet.
 
-## Architecture
-- index.html : accueil et interface du jeu.
-- style.css : mise en page responsive et commandes.
-- engine.mjs : cartes, déplacement et gravité (indépendant du DOM).
-- app.mjs : dessin Canvas original, clavier, tactile, interface.
-- manifest.webmanifest / sw.js : PWA, cache hors ligne.
-- icon-192.png / icon-512.png : icônes originales.
-- tests.mjs : tests du moteur, exécuter avec node tests.mjs.
+## Architecture et validation
+- index.html / style.css : accueil, interface, collection, récompenses et responsive.
+- engine.mjs : moteur pur, gravité, score, danger, temps, inventaire et campagne.
+- levels.mjs : 20 cartes originales, noms, objets, temps.
+- app.mjs : sprites et animation Canvas, caméra, commandes et sauvegarde.
+- manifest.webmanifest / sw.js : PWA et cache hors ligne.
+- generate-levels.mjs : outil hors ligne qui génère les cartes reproductibles et sélectionne les parcours solvables.
+- routes.mjs / tests.mjs : parcours de victoire et tests de régression (non chargés en jeu).
+- Exécuter node tests.mjs pour vérifier chaque mine sous plusieurs cadences de gravité, la récupération des huit objets et toutes les mécaniques.
+- Pour servir localement : python -m http.server 8000, ouvrir http://localhost:8000.
 
-Aucune bibliothèque externe. Pour lancer localement : python -m http.server 8000, puis ouvrir http://localhost:8000.
-
-## Suite
-Ajouter des niveaux à LEVELS dans engine.mjs puis une progression simple dans app.mjs. Maintenir une interface minimale. Incrémenter le numéro visible et la clé CACHE du service worker à chaque version. Vérifier la victoire, la défaite et le tactile avant publication.
+## Règles de maintenance
+Maintenir l'interface minimale. Ne pas recopier des éléments protégés d'un jeu existant. Incrémenter le numéro visible et la clé CACHE du service worker à chaque version. Vérifier la victoire sur tous les niveaux concernés ; tester le tactile et le rendu sur smartphone lors des modifications d'interface.

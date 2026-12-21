@@ -10,27 +10,37 @@
 <body>
 <main class="shell">
   <section id="home" class="home">
-    <div class="brand"><span class="brand-dot"></span> Boulder Pocket <small>V0.1</small></div>
+    <div class="brand"><span class="brand-dot"></span> Boulder Pocket <small>V0.2</small></div>
     <div class="hero-art" aria-hidden="true"><canvas id="hero" width="360" height="270"></canvas></div>
     <h1>BOULDER<span>POCKET</span></h1>
     <p class="tagline">Creuse. Ramasse. Échappe-toi.</p>
+    <button class="primary" id="continue" hidden>Continuer <span>▶</span></button>
+    <p id="progress" class="progress" hidden></p>
     <button class="primary" id="play">Jouer <span>▶</span></button>
+    <button class="secondary" id="collection">Collection <span id="collection-count">0 / 8</span></button>
+    <p id="storage-warning" class="hint" hidden>La sauvegarde locale est indisponible sur cet appareil.</p>
     <p class="home-rules">Récupère tous les diamants et rejoins la sortie.<br>Attention aux rochers qui tombent !</p>
   </section>
+  <section id="album" class="album" hidden>
+    <header class="top"><button id="album-back" class="icon" aria-label="Retour à l’accueil">‹</button><div><strong>Collection</strong><small id="album-count"></small></div><div class="icon-spacer"></div></header>
+    <p>Les objets rares sont conservés lorsque tu termines une mine. Tu peux revenir dans une mine déjà atteinte pour en récupérer un.</p>
+    <div id="relic-list" class="relic-list"></div>
+  </section>
   <section id="game" class="game" hidden>
-    <header class="top"><button id="back" class="icon" aria-label="Retour à l’accueil">‹</button><div><strong>Boulder Pocket</strong><small>La grotte oubliée</small></div><button id="restart" class="icon" aria-label="Recommencer">↻</button></header>
-    <div class="hud"><div><span class="gem-mark">◆</span><strong id="score">0 / 7</strong><span>diamants</span></div><span id="exit-state" class="exit-state">Sortie fermée</span></div>
+    <header class="top"><button id="back" class="icon" aria-label="Retour à l’accueil">‹</button><div><strong>Boulder Pocket</strong><small id="mine-name">La grotte oubliée</small></div><button id="restart" class="icon" aria-label="Recommencer">↻</button></header>
+    <div class="hud"><div><span class="gem-mark">◆</span><strong id="gem-count">0 / 7</strong></div><div class="points"><strong id="score">0</strong><span>pts</span></div><span id="timer" class="timer" hidden></span><span id="exit-state" class="exit-state">Sortie fermée</span></div>
+    <div id="mine-message" class="mine-message" aria-live="polite"></div>
     <div class="board"><canvas id="cave" aria-label="Grotte du niveau 1"></canvas>
-      <div id="result" class="result" hidden><div class="result-inner"><div id="result-icon"></div><h2 id="result-title"></h2><p id="result-text"></p><button class="primary" id="again">Rejouer</button><button class="quiet" id="menu">Accueil</button></div></div>
+      <div id="result" class="result" hidden><div class="sparks" aria-hidden="true"></div><div class="result-inner"><div id="result-icon"></div><h2 id="result-title"></h2><p id="result-text"></p><strong id="reward-points"></strong><button class="primary" id="again">Rejouer</button><button class="quiet" id="menu">Accueil</button></div></div>
     </div>
-    <div class="controls" aria-label="Commandes de déplacement">
+    <div class="control-wrap"><div class="controls" aria-label="Commandes de déplacement">
       <button class="dir up" data-dir="up" aria-label="Haut">▲</button>
       <button class="dir left" data-dir="left" aria-label="Gauche">◀</button>
       <div class="center" aria-hidden="true">⛏</div>
       <button class="dir right" data-dir="right" aria-label="Droite">▶</button>
       <button class="dir down" data-dir="down" aria-label="Bas">▼</button>
-    </div>
-    <p class="hint">Flèches, clavier ou glissement dans la grotte</p>
+    </div><button id="blast" class="blast" hidden aria-label="Dynamite : faire exploser la pierre devant le mineur">🧨 <strong id="charges">0 / 3</strong></button></div>
+    <p id="hint" class="hint">Flèches, clavier ou glissement dans la grotte</p>
   </section>
 </main><script type="module" src="./app.mjs"></script>
 </body></html>
