@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111c19"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Boulder Pocket">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png">
+<title>Boulder Pocket</title><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="shell">
+  <section id="home" class="home">
+    <div class="brand"><span class="brand-dot"></span> Boulder Pocket <small>V0.1</small></div>
+    <div class="hero-art" aria-hidden="true"><canvas id="hero" width="360" height="270"></canvas></div>
+    <h1>BOULDER<span>POCKET</span></h1>
+    <p class="tagline">Creuse. Ramasse. Échappe-toi.</p>
+    <button class="primary" id="play">Jouer <span>▶</span></button>
+    <p class="home-rules">Récupère tous les diamants et rejoins la sortie.<br>Attention aux rochers qui tombent !</p>
+  </section>
+  <section id="game" class="game" hidden>
+    <header class="top"><button id="back" class="icon" aria-label="Retour à l’accueil">‹</button><div><strong>Boulder Pocket</strong><small>La grotte oubliée</small></div><button id="restart" class="icon" aria-label="Recommencer">↻</button></header>
+    <div class="hud"><div><span class="gem-mark">◆</span><strong id="score">0 / 7</strong><span>diamants</span></div><span id="exit-state" class="exit-state">Sortie fermée</span></div>
+    <div class="board"><canvas id="cave" aria-label="Grotte du niveau 1"></canvas>
+      <div id="result" class="result" hidden><div class="result-inner"><div id="result-icon"></div><h2 id="result-title"></h2><p id="result-text"></p><button class="primary" id="again">Rejouer</button><button class="quiet" id="menu">Accueil</button></div></div>
+    </div>
+    <div class="controls" aria-label="Commandes de déplacement">
+      <button class="dir up" data-dir="up" aria-label="Haut">▲</button>
+      <button class="dir left" data-dir="left" aria-label="Gauche">◀</button>
+      <div class="center" aria-hidden="true">⛏</div>
+      <button class="dir right" data-dir="right" aria-label="Droite">▶</button>
+      <button class="dir down" data-dir="down" aria-label="Bas">▼</button>
+    </div>
+    <p class="hint">Flèches, clavier ou glissement dans la grotte</p>
+  </section>
+</main><script type="module" src="./app.mjs"></script>
+</body></html>
